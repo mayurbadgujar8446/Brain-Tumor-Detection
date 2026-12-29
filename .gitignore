@@ -1,0 +1,26 @@
+# Virtual environments
+.venv/
+.venv312/
+venv/
+env/
+
+# Large dataset (keep the 4 sample test scans in repo root)
+archive/
+
+# Trained model weights (122 MB — exceeds GitHub's 100 MB file limit; hosted on Vercel Blob)
+model.h5
+models/model.h5
+
+# Runtime uploads & caches
+uploads/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment & platform files
+.env
+.env.*
+.vercel/
+.vscode/
+.DS_Store
+Thumbs.db

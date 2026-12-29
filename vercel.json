@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "main.py": {
+      "maxDuration": 60,
+      "excludeFiles": "{archive/**,uploads/**,.venv/**,.venv312/**,brain_tumour_detect.ipynb,model.h5}"
+    }
+  }
+}

@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeuroScan AI - Brain Tumor Diagnostic System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --success: #059669;
+            --danger: #dc2626;
+            --warning: #d97706;
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+            --card-bg: rgba(255, 255, 255, 0.95);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+            min-height: 100vh;
+        }
+
+        .header-section {
+            background: var(--bg-gradient);
+            color: white;
+            padding: 3.5rem 1rem 4.5rem;
+            position: relative;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .badge-system {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #93c5fd;
+            font-size: 0.8rem;
+            padding: 0.4rem 0.9rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .main-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.03);
+            margin-top: -2.5rem;
+            backdrop-filter: blur(12px);
+        }
+
+        .upload-zone {
+            border: 2px dashed #cbd5e1;
+            border-radius: 16px;
+            padding: 2.5rem 1.5rem;
+            text-align: center;
+            background: #f8fafc;
+            cursor: pointer;
+            transition: all 0.25s ease-in-out;
+        }
+
+        .upload-zone:hover, .upload-zone.dragover {
+            border-color: var(--primary);
+            background: #eff6ff;
+        }
+
+        .upload-icon {
+            width: 64px;
+            height: 64px;
+            background: #e0e7ff;
+            color: var(--primary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            margin-bottom: 1rem;
+            font-size: 1.75rem;
+        }
+
+        .btn-analyze {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: white;
+            font-weight: 600;
+            padding: 0.85rem 1.5rem;
+            border-radius: 12px;
+            border: none;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-analyze:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.4);
+            color: white;
+        }
+
+        .preview-img-container {
+            border-radius: 16px;
+            overflow: hidden;
+            background: #000;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            position: relative;
+            max-height: 380px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .preview-img-container img {
+            width: 100%;
+            height: auto;
+            max-height: 380px;
+            object-fit: contain;
+        }
+
+        .result-card {
+            border-radius: 16px;
+            padding: 1.5rem;
+            border-left: 6px solid;
+            margin-bottom: 1.5rem;
+        }
+
+        .result-card.danger {
+            background: #fef2f2;
+            border-color: var(--danger);
+            color: #991b1b;
+        }
+
+        .result-card.success {
+            background: #f0fdf4;
+            border-color: var(--success);
+            color: #166534;
+        }
+
+        .result-card.warning {
+            background: #fffbeb;
+            border-color: var(--warning);
+            color: #92400e;
+        }
+
+        .confidence-circle {
+            font-size: 2.25rem;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .prob-bar-container {
+            margin-bottom: 0.85rem;
+        }
+
+        .progress {
+            height: 10px;
+            border-radius: 6px;
+            background-color: #e2e8f0;
+        }
+
+        .badge-status {
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 0.35rem 0.75rem;
+            border-radius: 6px;
+        }
+
+        .disclaimer-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 1rem;
+            font-size: 0.825rem;
+            color: #64748b;
+        }
+
+        .img-view-toggle .btn {
+            font-size: 0.75rem;
+            padding: 0.35rem 0.75rem;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .img-view-toggle .btn.active {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .heatmap-legend-bar {
+            height: 8px;
+            border-radius: 4px;
+            background: linear-gradient(to right, #000080, #0000ff, #00ffff, #00ff00, #ffff00, #ff0000, #800000);
+            margin-top: 5px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header-section text-center">
+        <div class="container">
+            <span class="badge-system mb-3 d-inline-block">
+                <i class="bi bi-cpu-fill me-1"></i> Calibrated Deep Inference System
+            </span>
+            <h1 class="fw-bold tracking-tight mb-2">NeuroScan MRI Diagnostic AI</h1>
+            <p class="text-light opacity-75 max-w-xl mx-auto mb-0" style="max-width: 600px;">
+                Automated multi-class brain tumor classification with calibrated clinical uncertainty analysis.
+            </p>
+        </div>
+    </header>
+
+    <div class="container pb-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="main-card p-4 p-md-5">
+
+                    <!-- Upload Form -->
+                    <form action="/" method="POST" enctype="multipart/form-data" id="diagnosticForm" onsubmit="showLoading()">
+                        <div class="upload-zone mb-4" id="dropZone" onclick="document.getElementById('fileInput').click()">
+                            <div class="upload-icon">
+                                <i class="bi bi-cloud-arrow-up-fill"></i>
+                            </div>
+                            <h5 class="fw-bold mb-1">Click to upload or drag & drop MRI scan</h5>
+                            <p class="text-muted small mb-0">Supported formats: JPG, PNG, DICOM / Axial, Coronal, Sagittal T1/T2 MRI</p>
+                            <input type="file" id="fileInput" name="file" accept="image/*" class="d-none" required onchange="handleFileSelect(this)">
+                            <div id="fileNameDisplay" class="mt-3 text-primary fw-semibold d-none"></div>
+                        </div>
+
+                        <div class="d-grid mb-4">
+                            <button type="submit" class="btn btn-analyze btn-lg" id="submitBtn">
+                                <span id="btnText"><i class="bi bi-activity me-2"></i> Run Calibrated Diagnostic Analysis</span>
+                                <span id="btnSpinner" class="d-none"><span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Running Calibrated Neural Network...</span>
+                            </button>
+                        </div>
+                    </form>
+
+                    {% if result %}
+                    <hr class="my-5" style="border-top: 2px dashed #e2e8f0;">
+
+                    <!-- Diagnostic Analysis Report -->
+                    <div class="analysis-report">
+                        <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+                            <div>
+                                <h4 class="fw-bold mb-1"><i class="bi bi-file-earmark-medical me-2 text-primary"></i>Diagnostic Result</h4>
+                                <span class="text-muted small">Confidence-calibrated probabilistic assessment</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <form action="/download-report" method="POST" class="d-inline">
+                                    <input type="hidden" name="filename" value="{{ filename }}">
+                                    <input type="hidden" name="image_data" value="{{ file_path }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1 fw-bold shadow-sm" title="Download Clinical PDF Report">
+                                        <i class="bi bi-file-earmark-pdf-fill text-danger"></i>
+                                        <span>Download PDF</span>
+                                    </button>
+                                </form>
+                                {% if status_type == 'danger' %}
+                                <span class="badge bg-danger badge-status"><i class="bi bi-exclamation-triangle-fill me-1"></i> {{ status_label }}</span>
+                                {% elif status_type == 'warning' %}
+                                <span class="badge bg-warning text-dark badge-status"><i class="bi bi-question-diamond-fill me-1"></i> {{ status_label }}</span>
+                                {% else %}
+                                <span class="badge bg-success badge-status"><i class="bi bi-shield-check me-1"></i> {{ status_label }}</span>
+                                {% endif %}
+                        </div>
+
+                        <div class="row g-4 align-items-center">
+                            <!-- MRI Image & Heatmap Visualizer -->
+                            <div class="col-md-5">
+                                {% if heatmap_path %}
+                                <div class="d-flex justify-content-center gap-1 mb-2 img-view-toggle">
+                                    <button type="button" class="btn btn-outline-primary active btn-sm" id="btnShowOriginal" onclick="switchImageView('original')">
+                                        <i class="bi bi-image me-1"></i> Original MRI
+                                    </button>
+                                    <button type="button" class="btn btn-outline-danger btn-sm" id="btnShowHeatmap" onclick="switchImageView('heatmap')">
+                                        <i class="bi bi-fire me-1"></i> Heatmap
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary btn-sm" id="btnShowBoth" onclick="switchImageView('both')">
+                                        <i class="bi bi-columns me-1"></i> Compare
+                                    </button>
+                                </div>
+                                {% endif %}
+
+                                <div id="singleViewContainer">
+                                    <div class="preview-img-container">
+                                        <img id="mainDisplayImg" src="{{ file_path }}" alt="Analyzed MRI Scan">
+                                    </div>
+                                    <div class="text-center text-muted small mt-2" id="mainDisplayCaption">
+                                        <i class="bi bi-image me-1"></i> Input Axial/Coronal MRI Scan
+                                    </div>
+                                </div>
+
+                                {% if heatmap_path %}
+                                <div id="bothViewContainer" class="d-none">
+                                    <div class="row g-2">
+                                        <div class="col-6">
+                                            <div class="preview-img-container" style="max-height: 200px;">
+                                                <img src="{{ file_path }}" alt="Original MRI">
+                                            </div>
+                                            <div class="text-center text-muted small mt-1" style="font-size: 0.75rem;">Input MRI</div>
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="preview-img-container" style="max-height: 200px;">
+                                                <img src="{{ heatmap_path }}" alt="Grad-CAM Heatmap">
+                                            </div>
+                                            <div class="text-center text-danger small mt-1 fw-bold" style="font-size: 0.75rem;"><i class="bi bi-fire me-1"></i>Grad-CAM Heatmap</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Heatmap Legend -->
+                                <div class="mt-3 p-2 bg-white rounded-3 border" id="heatmapLegendBox">
+                                    <div class="d-flex justify-content-between text-muted" style="font-size: 0.7rem; font-weight: 600;">
+                                        <span>Baseline / Normal Tissue</span>
+                                        <span class="text-danger fw-bold"><i class="bi bi-crosshair me-1"></i>Peak Neural Activation</span>
+                                    </div>
+                                    <div class="heatmap-legend-bar"></div>
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Diagnosis Summary & Breakdown -->
+                            <div class="col-md-7">
+                                <!-- Status Card -->
+                                <div class="result-card {{ status_type }}">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <div>
+                                            <span class="text-uppercase small fw-bold tracking-wide opacity-75">Primary Finding</span>
+                                            <h3 class="fw-bold mb-0 mt-1">{{ result }}</h3>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="text-uppercase small fw-bold tracking-wide opacity-75">Confidence</span>
+                                            <div class="confidence-circle">{{ confidence }}%</div>
+                                        </div>
+                                    </div>
+                                    <p class="mb-0 small mt-2">{{ explanation }}</p>
+                                </div>
+
+                                <!-- Multi-Class Differential Probability Breakdown -->
+                                <div class="p-3 bg-light rounded-3 border">
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <span class="fw-bold small text-dark"><i class="bi bi-bar-chart-fill me-1 text-primary"></i> Differential Probability Distribution</span>
+                                        <span class="text-muted" style="font-size: 0.75rem;">Calibrated Softmax</span>
+                                    </div>
+
+                                    {% for item in breakdown %}
+                                    <div class="prob-bar-container">
+                                        <div class="d-flex justify-content-between small fw-medium mb-1">
+                                            <span>{{ item.name }}</span>
+                                            <span class="text-dark fw-bold">{{ item.probability }}%</span>
+                                        </div>
+                                        <div class="progress">
+                                            <div class="progress-bar {% if item.key == 'notumor' %}bg-success{% elif item.prob_num > 50 %}bg-primary{% else %}bg-secondary opacity-50{% endif %}" 
+                                                 role="progressbar" 
+                                                 style="width: {{ item.prob_num }}%" 
+                                                 aria-valuenow="{{ item.prob_num }}" 
+                                                 aria-valuemin="0" 
+                                                 aria-valuemax="100"></div>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Export Action Bar -->
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mt-4 p-3 bg-white rounded-3 border shadow-sm">
+                            <div class="d-flex align-items-center gap-2 text-muted small">
+                                <i class="bi bi-shield-check text-success fs-5"></i>
+                                <span>Official CAD clinical diagnostic report with calibrated differential breakdown and physician sign-off block.</span>
+                            </div>
+                            <div>
+                                <form action="/download-report" method="POST" class="d-inline">
+                                    <input type="hidden" name="filename" value="{{ filename }}">
+                                    <input type="hidden" name="image_data" value="{{ file_path }}">
+                                    <button type="submit" class="btn btn-primary d-inline-flex align-items-center gap-2 fw-semibold px-4 py-2 rounded-3 shadow-sm">
+                                        <i class="bi bi-file-earmark-pdf-fill fs-5"></i>
+                                        <span>Download Medical Report (PDF)</span>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Clinical Note & Unknown / OOD Advisory -->
+                        <div class="disclaimer-box mt-4">
+                            <div class="d-flex align-items-start gap-2">
+                                <i class="bi bi-info-circle-fill text-primary mt-1"></i>
+                                <div>
+                                    <strong>Clinical Uncertainty Note:</strong>
+                                    Confidence scores are calibrated via temperature scaling to prevent unrealistic 100% saturation (calibrated max ceiling ~98.8%). 
+                                    If an MRI scan contains another tumor type not in the 4 categories (such as Schwannoma, Metastasis, or Lymphoma) or corrupted imagery, the system lowers confidence and flags the finding as <em>Inconclusive / Other Abnormality</em> for manual radiological review.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% endif %}
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function handleFileSelect(input) {
+            const display = document.getElementById('fileNameDisplay');
+            if (input.files && input.files[0]) {
+                display.classList.remove('d-none');
+                display.innerHTML = `<i class="bi bi-file-earmark-check me-1"></i> Selected: <strong>${input.files[0].name}</strong>`;
+            }
+        }
+
+        function showLoading() {
+            document.getElementById('btnText').classList.add('d-none');
+            document.getElementById('btnSpinner').classList.remove('d-none');
+        }
+
+        const dropZone = document.getElementById('dropZone');
+        if (dropZone) {
+            ['dragenter', 'dragover'].forEach(event => {
+                dropZone.addEventListener(event, (e) => {
+                    e.preventDefault();
+                    dropZone.classList.add('dragover');
+                });
+            });
+
+            ['dragleave', 'drop'].forEach(event => {
+                dropZone.addEventListener(event, (e) => {
+                    e.preventDefault();
+                    dropZone.classList.remove('dragover');
+                });
+            });
+
+            dropZone.addEventListener('drop', (e) => {
+                const dt = e.dataTransfer;
+                const files = dt.files;
+                if (files && files.length > 0) {
+                    const input = document.getElementById('fileInput');
+                    const dataTransfer = new DataTransfer();
+                    dataTransfer.items.add(files[0]);
+                    input.files = dataTransfer.files;
+                    handleFileSelect(input);
+                }
+            });
+        }
+
+        const originalImgSrc = "{{ file_path or '' }}";
+        const heatmapImgSrc = "{{ heatmap_path or '' }}";
+
+        function switchImageView(view) {
+            const mainImg = document.getElementById('mainDisplayImg');
+            const mainCap = document.getElementById('mainDisplayCaption');
+            const singleView = document.getElementById('singleViewContainer');
+            const bothView = document.getElementById('bothViewContainer');
+
+            const btnOrig = document.getElementById('btnShowOriginal');
+            const btnHeat = document.getElementById('btnShowHeatmap');
+            const btnBoth = document.getElementById('btnShowBoth');
+
+            [btnOrig, btnHeat, btnBoth].forEach(b => { if (b) b.classList.remove('active'); });
+
+            if (view === 'original') {
+                if (btnOrig) btnOrig.classList.add('active');
+                if (singleView) singleView.classList.remove('d-none');
+                if (bothView) bothView.classList.add('d-none');
+                if (mainImg) mainImg.src = originalImgSrc;
+                if (mainCap) mainCap.innerHTML = '<i class="bi bi-image me-1"></i> Input Axial/Coronal MRI Scan';
+            } else if (view === 'heatmap') {
+                if (btnHeat) btnHeat.classList.add('active');
+                if (singleView) singleView.classList.remove('d-none');
+                if (bothView) bothView.classList.add('d-none');
+                if (mainImg) mainImg.src = heatmapImgSrc;
+                if (mainCap) mainCap.innerHTML = '<i class="bi bi-fire text-danger me-1"></i> Grad-CAM Neural Attention Heatmap';
+            } else if (view === 'both') {
+                if (btnBoth) btnBoth.classList.add('active');
+                if (singleView) singleView.classList.add('d-none');
+                if (bothView) bothView.classList.remove('d-none');
+            }
+        }
+    </script>
+</body>
+</html>
