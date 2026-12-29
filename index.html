@@ -222,7 +222,7 @@
                                 <i class="bi bi-cloud-arrow-up-fill"></i>
                             </div>
                             <h5 class="fw-bold mb-1">Click to upload or drag & drop MRI scan</h5>
-                            <p class="text-muted small mb-0">Supported formats: JPG, PNG, DICOM / Axial, Coronal, Sagittal T1/T2 MRI</p>
+                            <p class="text-muted small mb-0">Supported formats: JPG, PNG, WebP (Axial, Coronal, Sagittal T1/T2 MRI)</p>
                             <input type="file" id="fileInput" name="file" accept="image/*" class="d-none" required onchange="handleFileSelect(this)">
                             <div id="fileNameDisplay" class="mt-3 text-primary fw-semibold d-none"></div>
                         </div>
@@ -234,6 +234,13 @@
                             </button>
                         </div>
                     </form>
+
+                    {% if error %}
+                    <div class="alert alert-danger d-flex align-items-center gap-2 rounded-3 mb-4" role="alert">
+                        <i class="bi bi-exclamation-octagon-fill"></i>
+                        <span>{{ error }}</span>
+                    </div>
+                    {% endif %}
 
                     {% if result %}
                     <hr class="my-5" style="border-top: 2px dashed #e2e8f0;">
@@ -261,6 +268,7 @@
                                 {% else %}
                                 <span class="badge bg-success badge-status"><i class="bi bi-shield-check me-1"></i> {{ status_label }}</span>
                                 {% endif %}
+                            </div>
                         </div>
 
                         <div class="row g-4 align-items-center">

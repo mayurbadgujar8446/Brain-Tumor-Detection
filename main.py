@@ -8,9 +8,9 @@ import urllib.request
 if os.environ.get('VERCEL') and 'MPLCONFIGDIR' not in os.environ:
     os.environ['MPLCONFIGDIR'] = os.path.join(tempfile.gettempdir(), 'matplotlib')
 
-from flask import Flask, jsonify, render_template, request, send_file, send_from_directory
+from flask import Flask, jsonify, render_template, request, send_file
 import numpy as np
-from PIL import Image
+from PIL import Image, UnidentifiedImageError
 from werkzeug.utils import secure_filename
 
 from gradcam import GradCAMExplainer, HAS_TF
@@ -214,7 +214,16 @@ def index():
             file.save(file_location)
 
             # Predict and analyze the tumor
-            result_data = predict_tumor(file_location)
+            try:
+                result_data = predict_tumor(file_location)
+            except (UnidentifiedImageError, OSError):
+                if os.path.exists(file_location):
+                    os.remove(file_location)
+                return render_template(
+                    'index.html',
+                    result=None,
+                    error='Invalid or unsupported image file. Please upload a valid JPG, PNG, or WebP MRI scan.'
+                ), 400
 
             # Generate Grad-CAM localization heatmap
             heatmap_filename = f"heatmap_{safe_name}"
@@ -244,13 +253,6 @@ def index():
             )
 
     return render_template('index.html', result=None)
-
-
-# Route to serve uploaded files (kept for local compatibility)
-@app.route('/uploads/<filename>')
-def get_uploaded_file(filename):
-    safe_name = secure_filename(filename)
-    return send_from_directory(app.config['UPLOAD_FOLDER'], safe_name)
 
 
 def _build_pdf_response(file_location, original_filename):
